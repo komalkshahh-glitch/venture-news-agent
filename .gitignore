@@ -1,0 +1,23 @@
+# Secrets: never upload
+.env
+*.json.key
+google-service-account*.json
+credentials*.json
+
+# Private data: lives in Google Sheets, not in the public repo
+*.xlsx
+*.csv
+data/
+logs/
+
+# Python clutter
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# Personal planning notes: stay on Komal's computer only
+PROGRESS.md
+Venture News Agent Build Spec for Claude Code.md
+MORNING_STEPS.md

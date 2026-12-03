@@ -1,0 +1,115 @@
+# Settings Komal can change without touching code.
+# After editing, save the file. The next run picks up the change.
+
+run:
+  lookback_days: 7            # only keep news from the past N days
+  seconds_between_searches: 30  # politeness spacing for every search or page visit
+  daily_batches: true         # spread the week's searches over the days before Tuesday
+  web_search_rotation_weeks: 4  # each venture gets a Tavily web search once every N weeks
+  min_relevance_for_slack: 0.6  # Claude's confidence (0-1) that a story is really about the venture
+  min_relevance_for_review: 0.3 # between the two numbers -> "Needs Review" tab instead of Slack
+  max_follow_up_searches: 5     # extra searches per day from Northeastern deep dives
+
+claude:
+  model: ""        # blank = Claude Code's default model
+  batch_size: 6    # articles per Claude request
+
+digest:
+  post_day: Tuesday
+  post_time_eastern: "09:00"
+  max_stories: 20
+  northeastern_marker: ":red_circle:"
+
+# How much each kind of source counts. Higher = shown first.
+source_weights:
+  northeastern: 3.0
+  sec_filing: 2.5
+  boston_startup_finance: 2.5
+  national_business: 1.5
+  other: 1.0
+
+# Extra boost by type of news
+news_type_boost:
+  funding: 1.5
+  acquisition: 1.5
+  valuation: 1.5
+  new investor: 1.5
+  award: 1.2
+  product launch: 1.2
+  partnership: 1.2
+  pitch competition: 1.2
+  other: 1.0
+
+sources:
+  # Any page on these sites counts as "Northeastern"
+  northeastern:
+    domains:
+      - northeastern.edu        # includes news.northeastern.edu, IDEA, and all program pages
+      - huntnewsnu.com          # The Huntington News (student newspaper)
+      - ideaneu.com             # IDEA, Northeastern's venture accelerator
+    # Add more campus organizations' websites here, one per line.
+
+  boston_startup_finance:
+    domains:
+      - bizjournals.com/boston  # Boston Business Journal, includes BostInno
+      - bostonglobe.com
+      - builtinboston.com
+      - axios.com/local/boston
+      - wbur.org
+      - boston.com
+      - masslive.com
+      - techcrunch.com
+      - news.crunchbase.com
+      - pitchbook.com
+      - venturebeat.com
+      - fortune.com
+    # Google News only gives the publisher's home page, so these are also matched by name
+    publisher_names:
+      - Boston Business Journal
+      - BostInno
+
+  national_business:
+    domains:
+      - reuters.com
+      - bloomberg.com
+      - wsj.com
+      - cnbc.com
+      - forbes.com
+      - nytimes.com
+      - businessinsider.com
+      - axios.com
+
+  google_news:
+    enabled: true   # see README: Google's feed terms say "personal, non-commercial use"
+
+  # Sites to ignore completely
+  blocked:                  # social media posts and forums: not news articles
+    domains: [reddit.com, facebook.com, instagram.com, x.com, twitter.com, tiktok.com,
+              youtube.com, linkedin.com, quora.com, pinterest.com]
+
+# Feeds read once per run; every venture is checked against every post.
+feeds:
+  wordpress_sites:          # full article text, so these get the "deep dive"
+    - news.northeastern.edu
+    - huntnewsnu.com
+  rss:
+    - {name: TechCrunch, url: "https://techcrunch.com/feed/"}
+    - {name: WBUR, url: "https://www.wbur.org/feed"}
+
+# How sources are named in Slack links
+source_names:
+  news.northeastern.edu: Northeastern Global News
+  northeastern.edu: Northeastern
+  huntnewsnu.com: The Huntington News
+  ideaneu.com: IDEA
+  techcrunch.com: TechCrunch
+  wbur.org: WBUR
+  bostonglobe.com: Boston Globe
+  bizjournals.com: Boston Business Journal
+  builtinboston.com: Built In Boston
+  news.crunchbase.com: Crunchbase News
+  reuters.com: Reuters
+  bloomberg.com: Bloomberg
+  wsj.com: WSJ
+  axios.com: Axios
+  forbes.com: Forbes

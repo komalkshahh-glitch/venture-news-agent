@@ -1,0 +1,51 @@
+# Every Tuesday at 9:00 AM Eastern: post the weekly digest to Slack.
+# GitHub's clock is UTC and ignores daylight saving time, so this wakes up every
+# hour on Tuesday from 11:00 to 18:00 UTC (6 or 7 AM to 1 or 2 PM Eastern). The
+# agent posts from the first wake-up at or after config.yaml's post_time_eastern,
+# and never twice in one day. So any posting time from 7 AM to 1 PM Eastern
+# works by changing config.yaml alone.
+name: Weekly Slack digest
+
+on:
+  schedule:
+    - cron: "0 11-18 * * 2"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Where to send it"
+        type: choice
+        options: [dry-run, test-channel, marketing-channel]
+        default: test-channel
+
+permissions:
+  contents: read
+
+concurrency:
+  group: venture-news-sheet
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Build and post the digest
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_TEST_WEBHOOK_URL: ${{ secrets.SLACK_TEST_WEBHOOK_URL }}
+          MODE: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.mode }}
+        run: |
+          case "$MODE" in
+            scheduled)         python -m agent.main digest --scheduled ;;
+            dry-run)           python -m agent.main digest --dry-run ;;
+            test-channel)      python -m agent.main digest --test-channel ;;
+            marketing-channel) python -m agent.main digest ;;
+          esac
